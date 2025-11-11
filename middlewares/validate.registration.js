@@ -1,18 +1,16 @@
-import {body, validationResult} from 'express-validator'
+import { registerSchema } from '../validations/auth.schema.js';
 
-export default registrationValidator = [
-    body('email')
-        .notEmpty().withMessage('Email is required')
-        .isEmail().withMessage('Email must be valid'),
-    body('password')
-        .notEmpty().withMessage('Password is required')
-        .isLength( {min: 6} ).withMessage('Password must be at least 6 characters long'),
-    
-    (req, res, next) => {
-        const erros = validationResult(req);
-        if (!erros.isEmpty) {
-            return res.status(400).json({erros: erros.array()});
-        }
-        next();  
-    }
-];
+export const validateRegistration = (req, res, next) => {
+  const { error } = registerSchema.validate(req.body, { abortEarly: true });
+
+  if (error) {
+
+    return res.status(400).json({
+        status: 'error',
+        message: error.details[0].message
+    })
+
+  }
+
+  next();
+};

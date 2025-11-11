@@ -9,9 +9,10 @@ function generateOtp() {
 export const registerUser = async (req, res) => {
     try {
 
-        // destruction data from request
 
-        const { email, passwrod } = req.body;
+        const { email, password } = req.body;
+
+        console.log(req.body);
 
         const existingUser = await prisma.user.findUnique( {
             where: {email}
@@ -22,12 +23,12 @@ export const registerUser = async (req, res) => {
         }
 
 
-        const hashedPassword = await bcrypt.hash(passwrod, 10);
+        const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = await prisma.user.create( {
             data: {
                 email,
-                passwrod: hashedPassword,
+                password: hashedPassword,
                 isVerified: false,
             }
         } );
@@ -51,7 +52,7 @@ export const registerUser = async (req, res) => {
         });
 
     } catch (e) {
-        console.log(err);
+        console.log(e);
         res.status(500).json({ message: 'Server error' });
         
     }
